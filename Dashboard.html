@@ -1,0 +1,709 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HealthCare Analytics Dashboard | Portfolio Project</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary-color: #1a73e8;
+            --secondary-color: #34a853;
+            --tertiary-color: #fbbc05;
+            --warning-color: #ea4335;
+            --light-bg: #f8f9fa;
+            --dark-text: #202124;
+            --light-text: #5f6368;
+            --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark-text);
+            line-height: 1.6;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            background-color: white;
+            box-shadow: var(--card-shadow);
+            padding: 25px 15px;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 0 10px;
+        }
+
+        .logo i {
+            color: var(--primary-color);
+            font-size: 28px;
+            margin-right: 10px;
+        }
+
+        .logo h1 {
+            font-size: 22px;
+            color: var(--primary-color);
+        }
+
+        .nav-menu {
+            list-style: none;
+            margin-bottom: 40px;
+        }
+
+        .nav-item {
+            margin-bottom: 10px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            border-radius: 8px;
+            color: var(--light-text);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background-color: rgba(26, 115, 232, 0.08);
+            color: var(--primary-color);
+        }
+
+        .nav-link i {
+            margin-right: 12px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .hospital-info {
+            background-color: var(--light-bg);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .hospital-info h3 {
+            font-size: 16px;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+        }
+
+        .hospital-info p {
+            font-size: 14px;
+            color: var(--light-text);
+            margin-bottom: 5px;
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            padding: 25px 30px;
+            overflow-y: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .header h2 {
+            font-size: 28px;
+            color: var(--dark-text);
+        }
+
+        .date-range {
+            display: flex;
+            align-items: center;
+            background: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .date-range i {
+            color: var(--primary-color);
+            margin-right: 10px;
+        }
+
+        .date-range select {
+            border: none;
+            background: transparent;
+            color: var(--light-text);
+            font-size: 14px;
+            outline: none;
+        }
+
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            align-items: center;
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 24px;
+            color: white;
+        }
+
+        .icon-patient {
+            background-color: var(--primary-color);
+        }
+
+        .icon-doctor {
+            background-color: var(--secondary-color);
+        }
+
+        .icon-visit {
+            background-color: var(--tertiary-color);
+        }
+
+        .icon-revenue {
+            background-color: var(--warning-color);
+        }
+
+        .stat-info h3 {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .stat-info p {
+            color: var(--light-text);
+            font-size: 14px;
+        }
+
+        .stat-change {
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .positive {
+            color: var(--secondary-color);
+        }
+
+        .negative {
+            color: var(--warning-color);
+        }
+
+        .charts-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .chart-card h3 {
+            margin-bottom: 20px;
+            font-size: 18px;
+            color: var(--dark-text);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chart-legend {
+            display: flex;
+            font-size: 13px;
+            color: var(--light-text);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-right: 15px;
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 30px;
+        }
+
+        .table-container h3 {
+            margin-bottom: 20px;
+            font-size: 18px;
+            color: var(--dark-text);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background-color: var(--light-bg);
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--light-text);
+            font-size: 14px;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+
+        .status {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-admitted {
+            background-color: rgba(251, 188, 5, 0.15);
+            color: #b86e00;
+        }
+
+        .status-discharged {
+            background-color: rgba(52, 168, 83, 0.15);
+            color: #0d652d;
+        }
+
+        .status-critical {
+            background-color: rgba(234, 67, 53, 0.15);
+            color: #b7140e;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--light-text);
+            font-size: 14px;
+            border-top: 1px solid #eee;
+        }
+
+        .portfolio-note {
+            background-color: rgba(26, 115, 232, 0.05);
+            border-left: 4px solid var(--primary-color);
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 0 8px 8px 0;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .charts-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                height: auto;
+                position: relative;
+                padding: 20px;
+            }
+            
+            .stats-cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 576px) {
+            .stats-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .date-range {
+                margin-top: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fas fa-hospital-alt"></i>
+                <h1>MedAnalytics</h1>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="#" class="nav-link active">
+                        <i class="fas fa-chart-line"></i>
+                        Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-user-injured"></i>
+                        Patients
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-user-md"></i>
+                        Staff
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-calendar-check"></i>
+                        Appointments
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-pills"></i>
+                        Pharmacy
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-cog"></i>
+                        Settings
+                    </a>
+                </li>
+            </ul>
+            <div class="hospital-info">
+                <h3>General Hospital</h3>
+                <p><i class="fas fa-map-marker-alt"></i> 123 Medical Drive, Health City</p>
+                <p><i class="fas fa-phone"></i> (555) 123-4567</p>
+                <p><i class="fas fa-bed"></i> 250 Beds Capacity</p>
+            </div>
+            <div class="portfolio-note">
+                <p><strong>Portfolio Project:</strong> Healthcare Analytics Dashboard</p>
+                <p>This dashboard demonstrates data visualization and UI/UX skills for healthcare analytics.</p>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="header">
+                <h2>Healthcare Analytics Dashboard</h2>
+                <div class="date-range">
+                    <i class="far fa-calendar-alt"></i>
+                    <select id="timePeriod">
+                        <option>Last 7 Days</option>
+                        <option selected>Last 30 Days</option>
+                        <option>Last 90 Days</option>
+                        <option>Year to Date</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="stats-cards">
+                <div class="stat-card">
+                    <div class="stat-icon icon-patient">
+                        <i class="fas fa-user-injured"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>1,842</h3>
+                        <p>Total Patients</p>
+                        <div class="stat-change positive">
+                            <i class="fas fa-arrow-up"></i> 12.5% from last month
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon icon-doctor">
+                        <i class="fas fa-user-md"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>127</h3>
+                        <p>Medical Staff</p>
+                        <div class="stat-change positive">
+                            <i class="fas fa-arrow-up"></i> 5.2% from last month
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon icon-visit">
+                        <i class="fas fa-clipboard-check"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>3,451</h3>
+                        <p>Monthly Visits</p>
+                        <div class="stat-change negative">
+                            <i class="fas fa-arrow-down"></i> 3.8% from last month
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon icon-revenue">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>$2.8M</h3>
+                        <p>Quarterly Revenue</p>
+                        <div class="stat-change positive">
+                            <i class="fas fa-arrow-up"></i> 18.3% from last quarter
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="charts-container">
+                <div class="chart-card">
+                    <h3>Patient Admissions Trend
+                        <div class="chart-legend">
+                            <div class="legend-item">
+                                <div class="legend-color" style="background-color: var(--primary-color);"></div>
+                                <span>Admissions</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background-color: var(--secondary-color);"></div>
+                                <span>Discharges</span>
+                            </div>
+                        </div>
+                    </h3>
+                    <canvas id="admissionsChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3>Department Distribution</h3>
+                    <canvas id="departmentChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Patient Table -->
+            <div class="table-container">
+                <h3>Recent Patient Admissions</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Patient ID</th>
+                            <th>Name</th>
+                            <th>Age</th>
+                            <th>Department</th>
+                            <th>Admission Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>#PT-1001</td>
+                            <td>John Smith</td>
+                            <td>45</td>
+                            <td>Cardiology</td>
+                            <td>2023-10-15</td>
+                            <td><span class="status status-admitted">Admitted</span></td>
+                        </tr>
+                        <tr>
+                            <td>#PT-1002</td>
+                            <td>Maria Garcia</td>
+                            <td>32</td>
+                            <td>Orthopedics</td>
+                            <td>2023-10-14</td>
+                            <td><span class="status status-discharged">Discharged</span></td>
+                        </tr>
+                        <tr>
+                            <td>#PT-1003</td>
+                            <td>Robert Johnson</td>
+                            <td>58</td>
+                            <td>Neurology</td>
+                            <td>2023-10-12</td>
+                            <td><span class="status status-critical">Critical</span></td>
+                        </tr>
+                        <tr>
+                            <td>#PT-1004</td>
+                            <td>Sarah Williams</td>
+                            <td>29</td>
+                            <td>Pediatrics</td>
+                            <td>2023-10-10</td>
+                            <td><span class="status status-admitted">Admitted</span></td>
+                        </tr>
+                        <tr>
+                            <td>#PT-1005</td>
+                            <td>James Brown</td>
+                            <td>67</td>
+                            <td>Oncology</td>
+                            <td>2023-10-08</td>
+                            <td><span class="status status-admitted">Admitted</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <footer>
+                <p>Healthcare Analytics Dashboard | Portfolio Project | Data is simulated for demonstration purposes</p>
+                <p>© 2023 MedAnalytics. All rights reserved.</p>
+            </footer>
+        </main>
+    </div>
+
+    <script>
+        // Patient Admissions Trend Chart
+        const admissionsCtx = document.getElementById('admissionsChart').getContext('2d');
+        const admissionsChart = new Chart(admissionsCtx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'],
+                datasets: [
+                    {
+                        label: 'Admissions',
+                        data: [320, 410, 380, 440, 520, 610, 590, 670, 650, 710],
+                        borderColor: '#1a73e8',
+                        backgroundColor: 'rgba(26, 115, 232, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4
+                    },
+                    {
+                        label: 'Discharges',
+                        data: [290, 370, 340, 410, 480, 540, 520, 590, 570, 630],
+                        borderColor: '#34a853',
+                        backgroundColor: 'rgba(52, 168, 83, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Number of Patients'
+                        }
+                    }
+                }
+            }
+        });
+
+        // Department Distribution Chart
+const departmentCtx = document.getElementById('departmentChart').getContext('2d');
+        const departmentChart = new Chart(departmentCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Cardiology', 'Orthopedics', 'Neurology', 'Pediatrics', 'Oncology', 'Emergency'],
+                datasets: [{
+                    data: [22, 18, 15, 12, 10, 23],
+                    backgroundColor: [
+                        '#1a73e8',
+                        '#34a853',
+                        '#fbbc05',
+                        '#ea4335',
+                        '#9c27b0',
+                        '#009688'
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 20,
+                            usePointStyle: true,
+                        }
+                    }
+                }
+            }
+        });
+
+        // Interactive date range selector
+        document.getElementById('timePeriod').addEventListener('change', function() {
+            const selectedPeriod = this.value;
+            alert(`Data period changed to: ${selectedPeriod}. In a real application, this would update all charts and metrics.`);
+            
+            // Update chart data based on selection (simulated)
+            if(selectedPeriod === 'Last 7 Days') {
+                admissionsChart.data.labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+                admissionsChart.data.datasets[0].data = [45, 52, 48, 65, 58, 50, 42];
+                admissionsChart.data.datasets[1].data = [40, 48, 42, 55, 50, 45, 38];
+            } else if(selectedPeriod === 'Last 30 Days') {
+                admissionsChart.data.labels = ['Week 1', 'Week 2', 'Week 3', 'Week 4'];
+                admissionsChart.data.datasets[0].data = [320, 410, 380, 440];
+                admissionsChart.data.datasets[1].data = [290, 370, 340, 410];
+            }
+            
+            admissionsChart.update();
+        });
+
+        // Add interactivity to stats cards
+        document.querySelectorAll('.stat-card').forEach(card => {
+            card.addEventListener('click', function() {
+                const cardTitle = this.querySelector('p').textContent;
+                alert(`You clicked on the ${cardTitle} card. This could open a detailed view in a real application.`);
+            });
+        });
+    </script>
+</body>
+</html>
